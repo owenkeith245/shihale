@@ -8,7 +8,7 @@ import { TradeTypeIcon } from '@/components/trade-type/trade-type-icon';
 import { ApiHelpers } from '@/external/bot-skeleton';
 import { useStore } from '@/hooks/useStore';
 import { TApiHelpersInstance, TFormData, TTradeType } from '../types';
-import { V2_QS_STRATEGIES } from '../utils';
+import { EVEN_ODD_QS_STRATEGIES, V2_QS_STRATEGIES } from '../utils';
 
 type TTradeTypeOption = {
     trade_type: TTradeType;
@@ -35,6 +35,7 @@ const TradeTypeSelect: React.FC = () => {
     const { quick_strategy } = useStore();
     const { setValue, selected_strategy } = quick_strategy;
     const is_strategy_accumulator = V2_QS_STRATEGIES.includes(selected_strategy);
+    const is_strategy_even_odd = EVEN_ODD_QS_STRATEGIES.includes(selected_strategy);
 
     React.useEffect(() => {
         if (values?.symbol) {
@@ -43,10 +44,14 @@ const TradeTypeSelect: React.FC = () => {
 
             const { contracts_for } = (ApiHelpers?.instance as unknown as TApiHelpersInstance) ?? {};
             const getTradeTypes = async () => {
-                const trade_types = await contracts_for?.getTradeTypesForQuickStrategy?.(
+                const all_trade_types = await contracts_for?.getTradeTypesForQuickStrategy?.(
                     values?.symbol,
                     is_symbol_accumulator
                 );
+                // The Even/Odd bot only ever trades the Even/Odd digits contract.
+                const trade_types = is_strategy_even_odd
+                    ? (all_trade_types ?? []).filter(trade_type => trade_type.value === 'evenodd')
+                    : all_trade_types;
                 const has_selected = trade_types?.some(trade_type => trade_type.value === selected);
                 if (!has_selected && trade_types?.[0]?.value !== selected) {
                     setFieldValue?.('tradetype', trade_types?.[0].value || '');
@@ -58,7 +63,7 @@ const TradeTypeSelect: React.FC = () => {
             validateForm();
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [values?.symbol]);
+    }, [values?.symbol, selected_strategy]);
 
     const trade_type_dropdown_options = React.useMemo(
         () =>

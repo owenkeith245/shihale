@@ -14,6 +14,7 @@ import {
 import { localize } from '@deriv-com/translations';
 import {
     D_ALEMBERT,
+    EVEN_ODD,
     MARTINGALE,
     OSCARS_GRIND,
     REVERSE_D_ALEMBERT,
@@ -312,6 +313,37 @@ const LAST_DIGIT_PREDICTION = (): TConfigItem => ({
 });
 
 export const STRATEGIES = (): TStrategies => ({
+    EVEN_ODD: {
+        name: 'even_odd',
+        label: localize('Even/Odd'),
+        rs_strategy_name: 'even_odd',
+        description: EVEN_ODD(),
+        fields: [
+            [
+                LABEL_SYMBOL(),
+                SYMBOL(),
+                LABEL_TRADETYPE(),
+                TRADETYPE(),
+                LABEL_PURCHASE_TYPE(),
+                PURCHASE_TYPE(),
+                LABEL_STAKE(),
+                STAKE(),
+                LABEL_DURATION(),
+                DURATION_TYPE(),
+                DURATION(),
+            ],
+            [
+                LABEL_PROFIT(),
+                PROFIT(),
+                LABEL_LOSS(),
+                LOSS(),
+                LABEL_MARTINGALE_SIZE(),
+                SIZE(),
+                CHECKBOX_MAX_STAKE(),
+                MAX_STAKE(),
+            ],
+        ],
+    },
     MARTINGALE: {
         name: 'martingale_max-stake',
         label: localizeMartingale(),
