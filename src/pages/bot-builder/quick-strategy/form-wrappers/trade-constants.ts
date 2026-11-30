@@ -33,6 +33,12 @@ export type TStrategyTradeAssociations = Array<TTStrategyTradeAssociation>;
 
 export const STRATEGY_TRADE_ASSOCIATIONS: TStrategyTradeAssociations = [
     {
+        name: 'EVEN_ODD',
+        display_name: STRATEGIES().EVEN_ODD.label,
+        id: 14,
+        parent: [localize('Options')],
+    },
+    {
         name: 'MARTINGALE',
         display_name: STRATEGIES().MARTINGALE.label,
         id: 0,

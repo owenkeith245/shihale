@@ -9,7 +9,7 @@ import { ApiHelpers } from '@/external/bot-skeleton';
 import { useStore } from '@/hooks/useStore';
 import { useDevice } from '@deriv-com/ui';
 import { TFormData } from '../types';
-import { V2_QS_STRATEGIES } from '../utils';
+import { EVEN_ODD_QS_STRATEGIES, V2_QS_STRATEGIES } from '../utils';
 
 type TSymbol = {
     component?: React.ReactNode;
@@ -42,6 +42,8 @@ const SymbolSelect: React.FC = () => {
     const [last_selected_symbol, setLastSelectedSymbol] = useState({ text: '', value: '' });
     const { setFieldValue, values } = useFormikContext<TFormData>();
     const is_strategy_accumulator = V2_QS_STRATEGIES.includes(selected_strategy);
+    // Even/Odd digits contracts are offered on Continuous Indices, so restrict the list like accumulators.
+    const is_continuous_only = is_strategy_accumulator || EVEN_ODD_QS_STRATEGIES.includes(selected_strategy);
 
     const symbols = useMemo(
         () =>
@@ -50,8 +52,8 @@ const SymbolSelect: React.FC = () => {
                     component: <MarketOption key={symbol.text} symbol={symbol} />,
                     ...symbol,
                 }))
-                .filter(symbol => !is_strategy_accumulator || symbol?.submarket === 'random_index'),
-        [active_symbols, is_strategy_accumulator]
+                .filter(symbol => !is_continuous_only || symbol?.submarket === 'random_index'),
+        [active_symbols, is_continuous_only]
     );
 
     useEffect(() => {
@@ -64,10 +66,13 @@ const SymbolSelect: React.FC = () => {
         const symbols = active_symbols?.getSymbolsForBot?.();
         setActiveSymbols(symbols);
 
-        const has_symbol = !!symbols?.find(symbol => symbol?.value === values?.symbol);
-        if (!has_symbol) {
-            setFieldValue('symbol', symbols?.[0]?.value);
-            setValue('symbol', symbols?.[0]?.value);
+        const allowed_symbols = is_continuous_only
+            ? symbols?.filter(symbol => symbol?.submarket === 'random_index')
+            : symbols;
+        const has_symbol = !!allowed_symbols?.find(symbol => symbol?.value === values?.symbol);
+        if (!has_symbol && allowed_symbols?.[0]?.value) {
+            setFieldValue('symbol', allowed_symbols[0].value);
+            setValue('symbol', allowed_symbols[0].value);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);

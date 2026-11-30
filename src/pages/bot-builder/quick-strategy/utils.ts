@@ -8,3 +8,6 @@ export const V2_QS_STRATEGIES = [
     'ACCUMULATORS_REVERSE_DALEMBERT',
     'ACCUMULATORS_REVERSE_DALEMBERT_ON_STAT_RESET',
 ];
+
+// Strategies locked to the Even/Odd (Digits) contract type on Continuous Indices.
+export const EVEN_ODD_QS_STRATEGIES = ['EVEN_ODD'];
